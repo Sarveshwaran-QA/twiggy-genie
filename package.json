@@ -1,0 +1,8 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {"node": ">=22"},
+  "scripts": {"build":"node scripts/build.mjs","start":"node --env-file-if-exists=.env scripts/server.mjs","test":"npm run build && node --test tests/*.test.mjs","eval":"npm run build && node scripts/eval.mjs"}
+}

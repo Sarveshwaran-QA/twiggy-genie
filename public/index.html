@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f7f2"><title>Twiggy Genie — Your food, your way</title><link rel="stylesheet" href="/style.css"></head><body>
+<header class="topbar"><a class="brand" href="/" aria-label="Twiggy Genie home"><span class="brand-mark">✦</span><span>Twiggy<span class="brand-genie">Genie</span></span></a><div class="top-actions"><span class="live-dot"></span><span id="serverStatus">Connecting</span><button class="ghost" id="authButton">Sign in</button></div></header>
+<main class="workspace">
+<aside class="sidebar">
+<div class="side-title"><span class="mini-logo">✦</span><div><h2>Your preferences</h2><p>Genie remembers your choices.</p></div></div>
+<label for="city">Delivery city</label><select id="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
+<label for="address">Delivery address</label><input id="address" placeholder="Your street or delivery area" maxlength="250">
+<div class="grid2"><label>Latitude<input id="lat" type="number" step="any" placeholder="Auto"></label><label>Longitude<input id="lng" type="number" step="any" placeholder="Auto"></label></div>
+<p class="small">Coordinates are used for the ETA estimate. City-centre defaults are provided.</p>
+<label for="diet">Diet</label><select id="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select>
+<label>Allergens to exclude</label><div id="allergens" class="chips"></div>
+<label for="budget">Default budget (₹)</label><input id="budget" type="number" min="1" max="100000" value="500">
+<button class="primary full" id="saveProfile">Save preferences</button><p class="small" id="profileNotice" aria-live="polite"></p>
+<hr>
+<div class="integration"><span class="overline">MCP CONNECTION</span><h3>Use your own assistant</h3><p>Connect these same tools to Cursor or an MCP client using your private token.</p><button class="secondary full" id="copyMcp">Copy MCP configuration</button><p class="small" id="mcpNotice"></p></div>
+</aside>
+<section class="chat-panel">
+<div class="chat-heading"><div><div class="overline">YOUR FOOD ASSISTANT</div><h1>What are you craving?</h1></div><button id="newChat" class="ghost">New chat</button></div>
+<div id="chat" class="chat" aria-live="polite">
+<div class="welcome" id="welcome"><span class="welcome-icon">✦</span><h2>Hi, I’m Genie.</h2><p>Tell me what you want to eat. I’ll find a safe match, build your cart and ask before placing an order.</p><div class="starter-grid"><button data-prompt="Something spicy under ₹300 in 30 minutes, no peanuts, vegetarian"><span>🌶️</span><strong>Spicy &amp; quick</strong><small>Under ₹300 · 30 minutes</small></button><button data-prompt="Get me a light Jain lunch"><span>🥗</span><strong>Light lunch</strong><small>Jain-friendly options</small></button><button data-prompt="A dessert under ₹150"><span>🍨</span><strong>Sweet cravings</strong><small>Treats under ₹150</small></button><button data-prompt="Chicken biryani for two"><span>🍛</span><strong>Food for two</strong><small>Find a biryani match</small></button></div></div>
+</div>
+<div class="composer-wrap"><div class="composer"><textarea id="message" rows="2" placeholder="Ask Genie for a meal..." aria-label="Your message"></textarea><div class="composer-actions"><button class="icon-btn" id="voice" title="Voice input" aria-label="Voice input">🎙</button><button class="send" id="send" aria-label="Send message">Send <span>↑</span></button></div></div><p class="disclaimer">Genie checks your recorded preferences. Simulated food orders only — no real payments.</p></div>
+</section>
+<aside class="cart-panel">
+<div class="cart-title"><div><span class="overline">ORDER SUMMARY</span><h2>Your cart <span id="count" class="count">0</span></h2></div><button class="ghost" id="clearCart">Clear</button></div>
+<div id="cartItems" class="cart-items"><div class="empty"><span>🛍</span><h3>Nothing in your cart</h3><p>Start a chat and Genie will find a meal for you.</p></div></div>
+<div class="totals"><div><span>Subtotal</span><strong id="total">₹0</strong></div><div><span>Estimated delivery</span><strong id="eta">—</strong></div><button class="primary full" id="checkout" disabled>Review order</button><p class="small">Genie never places an order without your approval.</p></div>
+<div class="tracking" id="tracking"><div class="overline">ORDER TRACKING</div><h3>Track your delivery</h3><div id="orderList"><p class="small">No active orders yet.</p></div></div>
+</aside>
+</main>
+<footer><span>TWIGGY GENIE</span><span>120 restaurants • 3,000 dishes • 6 cities</span><span>Powered by MCP</span></footer>
+<dialog id="authDialog"><form id="authForm"><div class="dialog-header"><div><span class="overline">YOUR GENIE ACCOUNT</span><h2 id="authTitle">Sign in</h2></div><button type="button" class="ghost" id="closeDialog">✕</button></div><p>Keep your profile, carts and order history across devices.</p><label>Email<input type="email" id="email" required autocomplete="email"></label><label>Password<input type="password" id="password" required minlength="8" autocomplete="current-password"></label><button class="primary full" id="authSubmit">Sign in</button><button class="secondary full" type="button" id="authToggle">Create an account</button><button class="ghost full" type="button" id="guest">Continue as guest</button><p class="small" id="authError"></p></form></dialog>
+<script type="module" src="/app.js"></script></body></html>
