@@ -22,8 +22,8 @@ async function hashPassword(password,salt){
 }
 function normalizeProfile(p={}){
  const city=Object.keys(CITIES).find(c=>lower(c)===lower(p.city))||'Bengaluru';
- const diet=DIETS.includes(lower(p.diet))?lower(p.diet):'veg';
- const allergens=[...new Set((Array.isArray(p.allergens)?p.allergens:[]).map(a=>lower(a).replace(/ /g,'_')).filter(a=>ALLERGENS.includes(a)))];
+ const rawDiet=lower(p.diet).replace(/[-_ ]/g,'');const diet=DIETS.includes(rawDiet)?rawDiet:rawDiet==='vegetarian'?'veg':rawDiet==='nonvegetarian'?'nonveg':'veg';
+ const allergens=[...new Set((Array.isArray(p.allergens)?p.allergens:[]).map(a=>({peanuts:'peanut',nuts:'tree_nut',tree_nuts:'tree_nut',milk:'dairy',eggs:'egg',soya:'soy'}[lower(a).replace(/ /g,'_')]||lower(a).replace(/ /g,'_'))).filter(a=>ALLERGENS.includes(a)))];
  const lat=p.lat==null?CITIES[city][0]:asNum(p.lat,CITIES[city][0]),lng=p.lng==null?CITIES[city][1]:asNum(p.lng,CITIES[city][1]);
  return {city,diet,allergens,budget:Math.max(1,Math.min(100000,asNum(p.budget,500))),address:String(p.address||city+' (demo city centre)').slice(0,250),lat:Math.abs(lat)<=90?lat:CITIES[city][0],lng:Math.abs(lng)<=180?lng:CITIES[city][1]};
 }

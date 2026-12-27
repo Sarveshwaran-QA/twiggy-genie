@@ -32,7 +32,7 @@ async function handler(req,env={}){
  if(method==='POST'&&['/api/signup','/api/auth/signup'].includes(p)){const b=await readBody(req);return json(await createUser(store,b.profile||b,b.email,b.password),201);}
  if(method==='POST'&&['/api/login','/api/auth/login'].includes(p)){const b=await readBody(req);return json(await login(store,b.email,b.password));}
  const u=await auth(req,store),s=u.state;
- if(p==='/mcp')return mcp(req,u,store);
+ if(p==='/mcp'||p==='/api/mcp')return mcp(req,u,store);
  if(method==='GET'&&p==='/api/profile')return json(s.profile);
  if(['PATCH','PUT','POST'].includes(method)&&p==='/api/profile'){
   const body=await readBody(req);

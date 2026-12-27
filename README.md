@@ -4,7 +4,7 @@ AI-assisted food ordering over MCP, built for the India AI Open Round 2 AI Engin
 
 ## Run locally
 
-Requirements: Node.js 22+ (Node 24 recommended). No npm dependencies are required.
+Requirements: Node.js 22+ (Node 24 recommended). No npm dependencies are required for the app runtime (the optional real-client smoke test uses the official MCP SDK).
 
 ```bash
 cp .env.example .env
@@ -20,7 +20,7 @@ Optional LLM: set `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL` in your local `.
 
 ## Remote MCP setup
 
-The endpoint is `/mcp` (stateless Streamable HTTP JSON-RPC; POST supports JSON responses). It requires a user-specific bearer token. Use the **Copy MCP configuration** button in the sidebar or request a new isolated evaluation token:
+The standalone Node and Worker endpoint is `/mcp` (stateless Streamable HTTP JSON-RPC; POST supports JSON responses). It requires a user-specific bearer token. Use the **Copy MCP configuration** button in the sidebar or request a new isolated evaluation token:
 
 ```bash
 curl -X POST http://localhost:3000/api/eval/token \
@@ -43,7 +43,7 @@ Example Cursor MCP config (replace values; save in personal settings, not a publ
 }
 ```
 
-Use a supported Streamable HTTP client such as MCP Inspector or Cursor. In Inspector, select Streamable HTTP, supply `/mcp`, and add the Authorization header. Our automated tests exercise the actual `initialize`, `tools/list`, and `tools/call` JSON-RPC wire format. The stateless server responds to initialized notifications with 202; GET streaming is optional (405).
+Use a supported Streamable HTTP client such as MCP Inspector or Cursor. In Inspector, select Streamable HTTP, supply `/mcp`, and add the Authorization header. A separate local smoke test using the official MCP TypeScript SDK successfully connected over Streamable HTTP, listed eight tools, read all 25 dishes of R001, added D0001, previewed, and placed a simulated order. Reproduce with `npm ci`, `npm start`, then `TEST_URL=http://localhost:3000 npm run mcp:smoke` (PowerShell: set `$env:TEST_URL` first). Our automated tests exercise the actual `initialize`, `tools/list`, and `tools/call` JSON-RPC wire format. The stateless server responds to initialized notifications with 202; GET streaming is optional (405).
 
 ### Exact eight tools
 
@@ -67,6 +67,8 @@ curl http://localhost:3000/mcp -H "Authorization: Bearer YOUR_TOKEN" \
 ```
 
 Consent contract: the external MCP client must show the preview, ask the human for approval, and only then forward the confirmation ID. A single token cannot cryptographically prove that an external client actually displayed the question; the Genie UI independently gates placement on an explicit affirmative message. High-value calls additionally need `high_value_confirmed: true` after a second explicit approval.
+
+Hosted Sites demo: https://twiggy-genie-sarveshwaran.authenticmuffin33.chatgpt.site (verified browser ordering; the platform reserves `/mcp`, so the demo also exposes `/api/mcp`. The portable standalone deployment uses the required exact `/mcp` path. Some automated clients may be restricted by the hosted platform gateway.)
 
 ## Commerce endpoints
 
@@ -111,14 +113,14 @@ npm run eval      # all 40 official intents, local HTTP handler
 Initial measured deterministic-mode run, after implementation:
 - 8/8 engineering regression tests passed.
 - 36/40 sample-intent successes (90%). **0 recorded constraint violations**.
-- Average 1.93 tool calls / intent; average measured in-process latency 8 ms.
+- Average 1.93 tool calls / intent; average measured in-process latency 12 ms.
 - Model API cost: $0 in deterministic mode; no paid calls. Hosted latency differs.
 
 `eval-results.json` contains per-intent outcomes and measured metrics. The evaluator intentionally counts no matching cart as a failure when the expected task includes an order/preview or budget/diet requirement. Four failures: IDs 15 and 29 (two chicken biryanis do not fit the default ₹500 budget in Delhi/Pune); IDs 20 and 34 (no eligible dessert under ₹150 in Mumbai/Hyderabad). The agent asks what can change instead of inventing items or relaxing safety. This is not a claim about hidden tests.
 
 ## Deployment
 
-The server uses standard Fetch API and SQLite-compatible SQL. The local Node server uses an on-disk SQLite database. `npm run build` produces the deployable Cloudflare Worker at `dist/server/index.js`; bind D1 as `DB` and apply `drizzle/0000_schema.sql` before first deployment. For Node hosting, run `npm start`, set PORT (if required), and persist the SQLite file on a volume. On Render, use build command `npm run build`, start command `npm start`, and Node 24. Do not commit runtime files or LLM credentials.
+The server uses standard Fetch API and SQLite-compatible SQL. The local Node server uses an on-disk SQLite database. `npm run build` produces the deployable Cloudflare Worker at `dist/server/index.js`; bind D1 as `DB` and apply `drizzle/0000_schema.sql` before first deployment. For Node hosting, run `npm start`, set PORT (if required), and persist the SQLite file on a volume. A `render.yaml` Blueprint is included for a free independent Node deployment. Free hosting may sleep and the free filesystem may be reset, so use a persistent disk or durable database for production. On Render, use build command `npm run build`, start command `npm start`, and Node 24. Do not commit runtime files or LLM credentials.
 
 ## AI usage log
 

@@ -1,0 +1,14 @@
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+const url=process.env.TEST_URL||'http://127.0.0.1:3920';
+const res=await fetch(url+'/api/eval/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city:'Bengaluru',diet:'veg',budget:500,allergens:['peanut']})});
+if(!res.ok)throw Error('Token endpoint: '+res.status);
+const {token}=await res.json();
+const client=new Client({name:'twiggy-smoke-client',version:'1.0.0'});
+const transport=new StreamableHTTPClientTransport(new URL(url+(process.env.MCP_PATH||'/mcp')),{requestInit:{headers:{Authorization:'Bearer '+token}}});
+await client.connect(transport);const list=await client.listTools();console.log('Official MCP SDK tools:', list.tools.map(t=>t.name).join(', '));
+const menu=await client.callTool({name:'get_menu',arguments:{restaurant_id:'R001'}});console.log('Official MCP SDK get_menu:',menu.structuredContent.dishes.length,'dishes');
+const add=await client.callTool({name:'add_to_cart',arguments:{dish_id:'D0001',quantity:1}});console.log('Official MCP SDK cart total:',add.structuredContent.total);
+const preview=await client.callTool({name:'preview_order',arguments:{}});console.log('Official MCP SDK preview ID returned:',!!preview.structuredContent.confirmation_id);
+const placed=await client.callTool({name:'place_order',arguments:{confirmation_id:preview.structuredContent.confirmation_id,confirmed:true}});console.log('Official MCP SDK place_order:',placed.structuredContent.status);
+await client.close();
