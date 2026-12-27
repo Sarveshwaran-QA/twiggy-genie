@@ -1,5 +1,7 @@
 # Twiggy Genie
 
+[Deploy standalone service to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FSarveshwaran-QA%2Ftwiggy-genie)
+
 AI-assisted food ordering over MCP, built for the India AI Open Round 2 AI Engineer challenge. Uses the original v1 dataset (120 restaurants, 3,000 dishes, six Indian cities), preserving all original IDs.
 
 ## Run locally
@@ -68,7 +70,7 @@ curl http://localhost:3000/mcp -H "Authorization: Bearer YOUR_TOKEN" \
 
 Consent contract: the external MCP client must show the preview, ask the human for approval, and only then forward the confirmation ID. A single token cannot cryptographically prove that an external client actually displayed the question; the Genie UI independently gates placement on an explicit affirmative message. High-value calls additionally need `high_value_confirmed: true` after a second explicit approval.
 
-Hosted Sites demo: https://twiggy-genie-sarveshwaran.authenticmuffin33.chatgpt.site (verified browser ordering; the platform reserves `/mcp`, so the demo also exposes `/api/mcp`. The portable standalone deployment uses the required exact `/mcp` path. Some automated clients may be restricted by the hosted platform gateway.)
+Hosted Sites demo: https://twiggy-genie-sarveshwaran.authenticmuffin33.chatgpt.site (verified browser ordering; the platform reserves `/mcp`, so the demo also exposes `/api/mcp`. The official MCP client SDK also successfully connected to this remote alias and completed tools/list, get_menu, add_to_cart, preview_order, and place_order. Reproduce using `TEST_URL=https://twiggy-genie-sarveshwaran.authenticmuffin33.chatgpt.site MCP_PATH=/api/mcp npm run mcp:smoke`. The portable standalone deployment uses the required exact `/mcp` path. Some automated clients may be restricted by the hosted platform gateway.)
 
 ## Commerce endpoints
 
